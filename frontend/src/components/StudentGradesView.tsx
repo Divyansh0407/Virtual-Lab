@@ -2,13 +2,14 @@ import React from 'react';
 import { useApp } from '../context/AppContext';
 import {
   Award,
-  CheckCircle2,
-  Clock,
-  FileText,
   Terminal,
-  BookOpen,
-  ArrowRight
+  BookOpen
 } from 'lucide-react';
+import { Button } from './ui/Button';
+import { Card } from './ui/Card';
+import { EmptyState } from './ui/EmptyState';
+import { PageHeader } from './ui/PageHeader';
+import { StatusBadge } from './ui/StatusBadge';
 
 export const StudentGradesView: React.FC = () => {
   const { currentUser, submissions, setActiveLabId, setActiveTab, startLabSession } = useApp();
@@ -17,55 +18,44 @@ export const StudentGradesView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e3e6eb] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-[#15171c] text-white flex items-center justify-center shadow-sm">
-              <Award className="w-5 h-5 text-emerald-500" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-black text-[#15171c] tracking-tight">
-                My Submissions & Grades
-              </h1>
-              <p className="text-xs text-[#6b7382]">
-                View your practical submissions, instructor evaluations, and marks
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="text-xs font-mono px-3.5 py-2 rounded-2xl bg-[#f4f5f7] border border-[#e3e6eb] text-[#15171c]">
-          Student: <span className="text-[#2b59ff] font-bold">{currentUser.name}</span> ({currentUser.studentId})
-        </div>
-      </div>
+      <Card padding="none" className="rounded-3xl p-6 shadow-sm sm:p-8">
+        <PageHeader
+          title="My Submissions & Grades"
+          description="View your practical submissions, instructor evaluations, and marks"
+          icon={<Award className="h-5 w-5" />}
+          actions={(
+            <StatusBadge tone="neutral" className="font-mono">
+              Student: <span className="font-bold text-accentOrange">{currentUser.name}</span> ({currentUser.studentId})
+            </StatusBadge>
+          )}
+        />
+      </Card>
 
       {studentSubmissions.length === 0 ? (
-        <div className="bg-white rounded-3xl p-12 text-center text-[#6b7382] space-y-3 border border-[#e3e6eb] shadow-sm">
-          <BookOpen className="w-10 h-10 text-gray-300 mx-auto" />
-          <h3 className="text-base font-bold text-[#15171c]">No Submissions Recorded Yet</h3>
-          <p className="text-xs text-[#6b7382] max-w-sm mx-auto">
-            Launch your assigned practicals from your dashboard, run the commands, and submit your work.
-          </p>
-          <button
-            onClick={() => setActiveTab('dashboard')}
-            className="px-5 py-2.5 rounded-xl bg-[#2b59ff] text-white text-xs font-bold shadow-md hover-lift transition-all"
-          >
-            Go to Practicals Dashboard
-          </button>
-        </div>
+        <EmptyState
+          icon={<BookOpen className="h-10 w-10" />}
+          title="No Submissions Recorded Yet"
+          description="Launch your assigned practicals from your dashboard, run the commands, and submit your work."
+          className="py-12"
+          action={(
+            <Button size="sm" onClick={() => setActiveTab('dashboard')}>
+              Go to Practicals Dashboard
+            </Button>
+          )}
+        />
       ) : (
         <div className="space-y-4">
           {studentSubmissions.map(sub => {
             const isGraded = sub.status === 'graded';
 
             return (
-              <div key={sub.id} className="bg-white rounded-3xl p-6 border border-[#e3e6eb] shadow-sm space-y-4">
+              <Card as="article" key={sub.id} padding="none" className="space-y-4 rounded-3xl p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e3e6eb] pb-4">
                   <div>
                     <div className="flex items-center space-x-2">
-                      <span className="text-xs font-mono font-bold text-[#2b59ff] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                      <StatusBadge tone="brand" className="font-mono">
                         {sub.classroomName}
-                      </span>
+                      </StatusBadge>
                       <h3 className="text-base font-bold text-[#15171c]">{sub.labTitle}</h3>
                     </div>
                     <p className="text-xs text-[#6b7382] mt-1">
@@ -74,16 +64,12 @@ export const StudentGradesView: React.FC = () => {
                   </div>
 
                   <div className="text-right flex items-center gap-3">
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                      isGraded
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-amber-50 text-amber-700 border-amber-200'
-                    }`}>
+                    <StatusBadge tone={isGraded ? 'success' : 'warning'}>
                       {isGraded ? 'Graded by Instructor' : 'Under Review'}
-                    </span>
+                    </StatusBadge>
                     <div className="text-right">
                       <span className="text-[10px] text-[#6b7382] uppercase font-bold block">Score</span>
-                      <p className="text-xl font-black font-mono text-emerald-600">
+                      <p className={`text-xl font-black font-mono ${isGraded ? 'text-emerald-600' : 'text-[var(--muted)]'}`}>
                         {isGraded ? `${sub.grade?.score} / 10` : '— / 10'}
                       </p>
                     </div>
@@ -92,30 +78,31 @@ export const StudentGradesView: React.FC = () => {
 
                 {/* Faculty Feedback */}
                 {isGraded && sub.grade?.feedback && (
-                  <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-200/80 space-y-1">
-                    <p className="text-[10px] uppercase font-bold text-purple-900 tracking-wider">
+                  <Card padding="compact" className="space-y-1 bg-[#f8f9fa]">
+                    <p className="text-[10px] uppercase font-bold text-[var(--ink)] tracking-wider">
                       Instructor Feedback ({sub.grade.gradedBy || 'Faculty'}):
                     </p>
-                    <p className="text-xs text-purple-950 font-medium leading-relaxed">
+                    <p className="text-xs text-[var(--ink)] font-medium leading-relaxed">
                       "{sub.grade.feedback}"
                     </p>
-                  </div>
+                  </Card>
                 )}
 
                 {/* Re-open Workspace */}
                 <div className="flex justify-end pt-2">
-                  <button
+                  <Button
                     onClick={() => {
                       setActiveLabId(sub.labId);
                       startLabSession(sub.labId);
                     }}
-                    className="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#15171c] text-xs font-bold flex items-center space-x-1.5 transition-all"
+                    variant="secondary"
+                    size="sm"
                   >
-                    <Terminal className="w-3.5 h-3.5 text-[#2b59ff]" />
+                    <Terminal className="w-3.5 h-3.5 text-accentOrange" />
                     <span>Open Container Workspace</span>
-                  </button>
+                  </Button>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>

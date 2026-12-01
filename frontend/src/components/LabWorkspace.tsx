@@ -24,6 +24,9 @@ import {
   Code2
 } from 'lucide-react';
 import { LabFile } from '../types';
+import { Button } from './ui/Button';
+import { Card } from './ui/Card';
+import { StatusBadge } from './ui/StatusBadge';
 
 export const LabWorkspace: React.FC = () => {
   const {
@@ -50,7 +53,7 @@ export const LabWorkspace: React.FC = () => {
 
   const handleQuickRun = (cmd: string) => {
     if (quickCommandRef.current) {
-      quickCommandRef.current(cmd + '\n');
+      quickCommandRef.current(cmd);
     }
   };
 
@@ -116,19 +119,19 @@ export const LabWorkspace: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Workspace Top Header Bar */}
-      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#e3e6eb] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <Card padding="none" className="flex flex-col justify-between gap-4 rounded-3xl p-5 shadow-sm md:flex-row md:items-center sm:p-6">
         <div>
           <div className="flex items-center space-x-2 flex-wrap">
-            <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#2b59ff] border border-blue-200">
+            <StatusBadge tone="brand" className="font-mono">
               {currentLab?.classroomCode || 'CLASSROOM'}
-            </span>
+            </StatusBadge>
             <span className="text-xs text-[#6b7382]">
               {currentLab?.classroomName || 'Practical Lab'}
             </span>
             <span className="text-xs text-[#6b7382]">•</span>
-            <span className="text-xs font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
+            <StatusBadge tone="neutral">
               {currentLab?.totalPoints || 10} Marks
-            </span>
+            </StatusBadge>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-[#15171c] mt-1 tracking-tight">
             {currentLab?.title || 'Interactive Linux Lab Workspace'}
@@ -153,31 +156,36 @@ export const LabWorkspace: React.FC = () => {
               </div>
 
               {/* Stop Lab Button */}
-              <button
+              <Button
                 onClick={stopLabSession}
-                className="px-4 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center space-x-1.5 border border-rose-200 transition-all btn-tactile"
+                variant="danger"
+                size="sm"
+                className="rounded-2xl"
               >
                 <Square className="w-3.5 h-3.5 fill-current" />
                 <span>Stop Lab</span>
-              </button>
+              </Button>
             </>
           ) : (
-            <button
+            <Button
               onClick={() => startLabSession(currentLab?.id)}
-              className="px-6 py-2.5 rounded-2xl bg-[#2b59ff] hover:bg-[#1e40eb] text-white font-bold text-xs flex items-center space-x-2 shadow-md hover-lift transition-all btn-tactile"
+              size="sm"
+              className="rounded-2xl px-6 text-xs shadow-md"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>Launch Lab on AWS EC2</span>
-            </button>
+            </Button>
           )}
         </div>
-      </div>
+      </Card>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center space-x-1 bg-[#f4f5f7] p-1 rounded-2xl border border-[#e3e6eb] max-w-fit text-xs font-bold">
+      <div role="group" aria-label="Workspace sections" className="flex w-full max-w-full items-center space-x-1 overflow-x-auto rounded-2xl border border-[#e3e6eb] bg-[#f4f5f7] p-1 text-xs font-bold">
         <button
+          type="button"
           onClick={() => setActiveTab('terminal')}
-          className={`flex items-center space-x-1.5 px-4 py-2 rounded-xl transition-all ${
+          aria-pressed={activeTab === 'terminal'}
+          className={`flex shrink-0 items-center space-x-1.5 whitespace-nowrap rounded-xl px-4 py-2 transition-all ${
             activeTab === 'terminal'
               ? 'bg-[#15171c] text-white shadow-sm'
               : 'text-[#6b7382] hover:text-[#15171c]'
@@ -191,8 +199,10 @@ export const LabWorkspace: React.FC = () => {
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('editor')}
-          className={`flex items-center space-x-1.5 px-4 py-2 rounded-xl transition-all ${
+          aria-pressed={activeTab === 'editor'}
+          className={`flex shrink-0 items-center space-x-1.5 whitespace-nowrap rounded-xl px-4 py-2 transition-all ${
             activeTab === 'editor'
               ? 'bg-[#15171c] text-white shadow-sm'
               : 'text-[#6b7382] hover:text-[#15171c]'
@@ -203,8 +213,10 @@ export const LabWorkspace: React.FC = () => {
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('guide')}
-          className={`flex items-center space-x-1.5 px-4 py-2 rounded-xl transition-all ${
+          aria-pressed={activeTab === 'guide'}
+          className={`flex shrink-0 items-center space-x-1.5 whitespace-nowrap rounded-xl px-4 py-2 transition-all ${
             activeTab === 'guide'
               ? 'bg-[#15171c] text-white shadow-sm'
               : 'text-[#6b7382] hover:text-[#15171c]'
@@ -215,8 +227,10 @@ export const LabWorkspace: React.FC = () => {
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('submit')}
-          className={`flex items-center space-x-1.5 px-4 py-2 rounded-xl transition-all ${
+          aria-pressed={activeTab === 'submit'}
+          className={`flex shrink-0 items-center space-x-1.5 whitespace-nowrap rounded-xl px-4 py-2 transition-all ${
             activeTab === 'submit'
               ? 'bg-[#15171c] text-white shadow-sm'
               : 'text-[#6b7382] hover:text-[#15171c]'
@@ -236,52 +250,9 @@ export const LabWorkspace: React.FC = () => {
       {activeTab === 'terminal' && (
         <div className="space-y-3">
           {activeSession?.state === 'running' ? (
-            <div className="rounded-3xl border border-gray-800 bg-[#0d1117] shadow-2xl overflow-hidden animate-pop-in">
-              {/* Terminal Quick Command Ribbon */}
-              <div className="px-4 py-2.5 bg-[#161b22] border-b border-gray-800 flex items-center justify-between flex-wrap gap-2 text-xs">
-                <div className="flex items-center space-x-2">
-                  <div className="flex space-x-1.5">
-                    <div className="w-3 h-3 rounded-full bg-[#ff5f56]"></div>
-                    <div className="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
-                    <div className="w-3 h-3 rounded-full bg-[#27c93f]"></div>
-                  </div>
-                  <span className="text-gray-400 font-mono text-[11px] ml-2">
-                    student@virtuallab:~$ (virtuallab-linux:1.0)
-                  </span>
-                </div>
-
-                {/* Quick command buttons */}
-                <div className="flex items-center space-x-1.5 overflow-x-auto">
-                  <span className="text-gray-500 text-[10px] uppercase font-bold mr-1">Quick Run:</span>
-                  <button
-                    onClick={() => handleQuickRun('whoami')}
-                    className="px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 font-mono text-[11px] transition-all"
-                  >
-                    whoami
-                  </button>
-                  <button
-                    onClick={() => handleQuickRun('pwd')}
-                    className="px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 font-mono text-[11px] transition-all"
-                  >
-                    pwd
-                  </button>
-                  <button
-                    onClick={() => handleQuickRun('ls -la')}
-                    className="px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 font-mono text-[11px] transition-all"
-                  >
-                    ls -la
-                  </button>
-                  <button
-                    onClick={() => handleQuickRun('cat instructions.txt')}
-                    className="px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 font-mono text-[11px] transition-all"
-                  >
-                    cat instructions.txt
-                  </button>
-                </div>
-              </div>
-
+            <div className="rounded-3xl border border-gray-800 bg-[#0d1117] shadow-2xl overflow-hidden animate-pop-in flex flex-col">
               {/* Real Interactive xterm.js Terminal */}
-              <div className="p-2 bg-[#0d1117] min-h-[480px]">
+              <div className="h-[500px] w-full">
                 <RealTerminal
                   sessionId={activeSession.id}
                   ticket={activeSession.ticket || ''}
@@ -290,18 +261,38 @@ export const LabWorkspace: React.FC = () => {
                   onReconnect={reconnectLabSession}
                 />
               </div>
+
+              {/* Compact Quick Command Footer Bar */}
+              <div className="px-4 py-2 bg-[#161b22] border-t border-gray-800 flex items-center justify-between flex-wrap gap-2 text-xs">
+                <div className="flex items-center space-x-1.5 overflow-x-auto">
+                  <span className="text-gray-500 text-[10px] uppercase font-bold tracking-wider mr-1">Quick Run:</span>
+                  {['whoami', 'pwd', 'ls -la', 'cat instructions.txt'].map((cmd) => (
+                    <button
+                      key={cmd}
+                      type="button"
+                      onClick={() => handleQuickRun(cmd)}
+                      className="px-2.5 py-1 rounded-lg bg-gray-800/90 hover:bg-gray-700 text-gray-200 font-mono text-[11px] border border-gray-700/60 transition-all"
+                    >
+                      {cmd}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-[11px] font-mono text-gray-500">
+                  Image: virtuallab-linux:1.0
+                </span>
+              </div>
             </div>
           ) : activeSession?.state === 'starting' ? (
             <div className="rounded-3xl border border-[#e3e6eb] bg-[#0d1117] text-white shadow-xl flex flex-col items-center justify-center p-12 min-h-[480px] text-center animate-fade-in">
-              <div className="w-16 h-16 rounded-3xl bg-[#161b22] border border-gray-800 flex items-center justify-center mb-4 text-[#2b59ff]">
-                <RefreshCw className="w-8 h-8 animate-spin text-[#2b59ff]" />
+              <div className="w-16 h-16 rounded-3xl bg-[#161b22] border border-gray-800 flex items-center justify-center mb-4 text-accentOrange">
+                <RefreshCw className="w-8 h-8 animate-spin text-accentOrange" />
               </div>
               <h3 className="text-xl font-bold text-white mb-2">Allocating Container on AWS EC2</h3>
               <p className="text-xs text-gray-400 max-w-md mb-4 leading-relaxed font-mono">
-                Provisioning hardened <code className="text-blue-400">virtuallab-linux:1.0</code> sandbox with 128 MB RAM, 0.25 vCPU, and dropped capabilities...
+                Provisioning hardened <code className="text-accentOrange">virtuallab-linux:1.0</code> sandbox with 128 MB RAM, 0.25 vCPU, and dropped capabilities...
               </p>
               <div className="flex items-center space-x-2 text-xs text-gray-500 font-mono">
-                <span className="w-2 h-2 rounded-full bg-[#2b59ff] animate-ping"></span>
+                <span className="w-2 h-2 rounded-full bg-accentOrange animate-ping"></span>
                 <span>Connecting interactive Bash WebSocket...</span>
               </div>
             </div>
@@ -315,30 +306,32 @@ export const LabWorkspace: React.FC = () => {
                 {activeSession.errorMessage || 'Please verify that your EC2 backend is running and the SSH port forward tunnel on port 5001 is active.'}
               </p>
               <div className="pt-2">
-                <button
+                <Button
                   onClick={() => startLabSession(currentLab?.id)}
-                  className="px-6 py-2.5 rounded-xl bg-[#2b59ff] text-white font-bold text-xs shadow-md hover-lift transition-all"
+                  size="sm"
+                  className="rounded-xl px-6 text-xs shadow-md"
                 >
                   Retry Container Provision
-                </button>
+                </Button>
               </div>
             </div>
           ) : (
             <div className="rounded-3xl border border-[#e3e6eb] bg-[#0d1117] text-white shadow-xl flex flex-col items-center justify-center p-12 min-h-[480px] text-center">
-              <div className="w-16 h-16 rounded-3xl bg-[#161b22] border border-gray-800 flex items-center justify-center mb-4 text-[#2b59ff]">
+              <div className="w-16 h-16 rounded-3xl bg-[#161b22] border border-gray-800 flex items-center justify-center mb-4 text-accentOrange">
                 <Terminal className="w-8 h-8" />
               </div>
               <h3 className="text-xl font-bold text-white mb-2">No Active Container Terminal</h3>
               <p className="text-xs text-gray-400 max-w-md mb-6 leading-relaxed font-mono">
                 Click below to spin up a disposable Ubuntu 24.04 container on AWS EC2 with full interactive Bash TTY support.
               </p>
-              <button
+              <Button
                 onClick={() => startLabSession(currentLab?.id)}
-                className="px-6 py-3 rounded-2xl bg-[#2b59ff] hover:bg-[#1e40eb] text-white font-bold text-xs flex items-center space-x-2 shadow-lg hover-lift transition-all btn-tactile"
+                size="sm"
+                className="rounded-2xl px-6 text-xs shadow-lg"
               >
                 <Play className="w-4 h-4 fill-current" />
                 <span>Launch Container on AWS EC2</span>
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -352,27 +345,31 @@ export const LabWorkspace: React.FC = () => {
             <div className="space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-gray-800">
                 <span className="text-[11px] uppercase font-bold text-gray-400 tracking-wider flex items-center gap-1.5">
-                  <FileCode className="w-3.5 h-3.5 text-[#2b59ff]" />
+                  <FileCode className="w-3.5 h-3.5 text-accentOrange" />
                   <span>Workspace Files</span>
                 </span>
-                <button
+                <Button
+                  type="button"
                   onClick={() => setNewFileModalOpen(true)}
-                  className="p-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-300"
+                  variant="dark"
+                  size="sm"
+                  className="min-h-0 rounded p-1 text-gray-300"
                   title="Create New File"
+                  aria-label="Create new file"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-1">
                 {sessionFiles.map(file => (
-                  <button
+                  <Button
                     key={file.name}
+                    type="button"
                     onClick={() => setSelectedFileName(file.name)}
-                    className={`w-full flex items-center space-x-2 px-3 py-2 rounded-xl text-xs font-mono text-left transition-all ${
-                      selectedFileName === file.name
-                        ? 'bg-[#2b59ff]/20 text-[#58a6ff] font-bold border border-[#2b59ff]/30'
-                        : 'text-gray-400 hover:bg-gray-800 hover:text-gray-200'
+                    variant={selectedFileName === file.name ? 'dark-active' : 'dark'}
+                    className={`w-full justify-start rounded-xl px-3 py-2 text-left text-xs font-mono transition-all ${
+                      selectedFileName === file.name ? 'font-bold' : 'text-gray-400 hover:text-gray-200'
                     }`}
                   >
                     <FileCode className="w-3.5 h-3.5 flex-shrink-0" />
@@ -382,7 +379,7 @@ export const LabWorkspace: React.FC = () => {
                         RO
                       </span>
                     )}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -406,16 +403,20 @@ export const LabWorkspace: React.FC = () => {
               </div>
 
               <div className="flex items-center space-x-2">
-                <button
+                <Button
+                  type="button"
                   onClick={handleSaveFile}
-                  className="px-3 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-semibold flex items-center space-x-1"
+                  variant="dark"
+                  size="sm"
+                  className="min-h-0 rounded-lg px-3 py-1 text-xs"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>Save</span>
-                </button>
+                </Button>
 
                 {activeSession?.state === 'running' && (
-                  <button
+                  <Button
+                    type="button"
                     onClick={() => {
                       setActiveTab('terminal');
                       if (currentFile?.name?.endsWith('.sh')) {
@@ -428,11 +429,12 @@ export const LabWorkspace: React.FC = () => {
                         handleQuickRun(`cat ${currentFile?.name}`);
                       }
                     }}
-                    className="px-3 py-1 rounded-lg bg-[#2b59ff] hover:bg-[#1e40eb] text-white text-xs font-bold flex items-center space-x-1"
+                    size="sm"
+                    className="min-h-0 rounded-lg px-3 py-1 text-xs"
                   >
                     <Play className="w-3 h-3 fill-current" />
                     <span>Run in Terminal</span>
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -479,10 +481,10 @@ export const LabWorkspace: React.FC = () => {
 
       {/* TAB 3: TASKS & INSTRUCTIONS */}
       {activeTab === 'guide' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e3e6eb] shadow-sm space-y-6">
+        <Card className="space-y-6 rounded-3xl">
           <div className="border-b border-[#e3e6eb] pb-4">
             <h2 className="text-xl font-bold text-[#15171c] flex items-center space-x-2">
-              <FileText className="w-5 h-5 text-[#2b59ff]" />
+              <FileText className="w-5 h-5 text-accentOrange" />
               <span>Lab Specifications & Guidelines</span>
             </h2>
             <p className="text-xs text-[#6b7382] mt-1">
@@ -490,36 +492,36 @@ export const LabWorkspace: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#f8f9fa] border border-[#e3e6eb] space-y-2">
+          <Card padding="compact" className="space-y-2 bg-[#f8f9fa]">
             <h3 className="text-xs uppercase font-bold text-[#15171c] tracking-wider">
               Prerequisites
             </h3>
             <ul className="space-y-1 text-xs text-[#6b7382]">
               {currentLab?.prerequisites?.map((p, i) => (
                 <li key={i} className="flex items-center space-x-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#2b59ff]"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-accentOrange"></span>
                   <span>{p}</span>
                 </li>
               ))}
             </ul>
-          </div>
+          </Card>
 
-          <div className="p-6 rounded-2xl bg-[#fcfdfe] border border-[#e3e6eb] space-y-3">
+          <Card className="space-y-3 bg-[#fcfdfe]">
             <h3 className="text-sm font-bold text-[#15171c]">Instructions</h3>
             <div className="prose prose-sm max-w-none text-xs text-[#15171c] leading-relaxed whitespace-pre-wrap font-sans">
               {currentLab?.instructions}
             </div>
-          </div>
-        </div>
+          </Card>
+        </Card>
       )}
 
       {/* TAB 4: SUBMIT LAB */}
       {activeTab === 'submit' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e3e6eb] shadow-sm space-y-6">
+        <Card className="space-y-6 rounded-3xl">
           <div className="border-b border-[#e3e6eb] pb-4 flex items-center justify-between flex-wrap gap-2">
             <div>
               <h2 className="text-xl font-bold text-[#15171c] flex items-center space-x-2">
-                <Send className="w-5 h-5 text-[#2b59ff]" />
+                <Send className="w-5 h-5 text-accentOrange" />
                 <span>Submit Lab Practical for Grading</span>
               </h2>
               <p className="text-xs text-[#6b7382] mt-1">
@@ -528,7 +530,7 @@ export const LabWorkspace: React.FC = () => {
             </div>
 
             {submittedSuccess && (
-              <div className="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 flex items-center gap-2 animate-pop-in">
+              <div role="status" aria-live="polite" className="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 flex items-center gap-2 animate-pop-in">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 <span>Lab successfully submitted!</span>
               </div>
@@ -538,65 +540,71 @@ export const LabWorkspace: React.FC = () => {
           {/* Submission Questions */}
           <div className="space-y-4">
             {currentLab?.questions?.map((q, idx) => (
-              <div key={q.id} className="p-4 rounded-2xl border border-[#e3e6eb] bg-[#fcfdfe] space-y-2">
+              <Card as="article" key={q.id} padding="compact" className="space-y-2 bg-[#fcfdfe]">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[#15171c]">Question {idx + 1} ({q.maxPoints} Points)</span>
                 </div>
                 <p className="text-xs text-[#6b7382] font-medium">{q.prompt}</p>
                 <textarea
+                  aria-label={`Answer to question ${idx + 1}`}
                   rows={3}
                   value={answers[q.id] || ''}
                   onChange={e => setAnswers({ ...answers, [q.id]: e.target.value })}
                   placeholder="Type your explanation or paste command evidence..."
-                  className="w-full p-3 rounded-xl border border-[#e3e6eb] text-xs text-[#15171c] bg-white focus:outline-none focus:border-[#2b59ff]"
+                  className="w-full p-3 rounded-xl border border-[#e3e6eb] text-xs text-[#15171c] bg-white focus:outline-none focus:border-accentOrange"
                 />
-              </div>
+              </Card>
             ))}
           </div>
 
           <div className="pt-4 border-t border-[#e3e6eb] flex justify-end">
-            <button
+            <Button
+              type="button"
               onClick={handleSubmitLab}
               disabled={isSubmitting}
-              className="px-6 py-3 rounded-2xl bg-[#2b59ff] hover:bg-[#1e40eb] text-white font-bold text-xs shadow-md transition-all btn-tactile hover-lift flex items-center space-x-2"
+              size="sm"
+              className="rounded-2xl px-6 text-xs shadow-md"
             >
               <Send className="w-4 h-4" />
               <span>{isSubmitting ? 'Submitting to Teacher...' : 'Final Submit Lab'}</span>
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {/* CREATE FILE MODAL */}
       {newFileModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
-          <div className="relative w-full max-w-sm rounded-3xl bg-white border border-[#e3e6eb] shadow-2xl p-6 space-y-4 animate-pop-in">
-            <h3 className="text-lg font-bold text-[#15171c]">Create New File</h3>
+          <Card as="section" padding="none" role="dialog" aria-modal="true" aria-labelledby="create-file-title" className="relative w-full max-w-sm space-y-4 rounded-3xl p-6 shadow-2xl animate-pop-in">
+            <h3 id="create-file-title" className="text-lg font-bold text-[#15171c]">Create New File</h3>
+            <label htmlFor="new-workspace-file" className="sr-only">New file name</label>
             <input
+              id="new-workspace-file"
               type="text"
               autoFocus
               value={newFileNameInput}
               onChange={e => setNewFileNameInput(e.target.value)}
               placeholder="e.g. main.c, script.sh"
-              className="w-full px-3 py-2.5 rounded-xl border border-[#e3e6eb] text-xs font-mono text-[#15171c] focus:outline-none focus:border-[#2b59ff]"
+              className="w-full px-3 py-2.5 rounded-xl border border-[#e3e6eb] text-xs font-mono text-[#15171c] focus:outline-none focus:border-accentOrange"
             />
             <div className="flex justify-end space-x-2">
-              <button
+              <Button
                 type="button"
                 onClick={() => setNewFileModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-[#6b7382]"
+                variant="secondary"
+                size="sm"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={handleCreateFile}
-                className="px-4 py-2 rounded-xl bg-[#2b59ff] text-white text-xs font-bold shadow-sm"
+                size="sm"
               >
                 Create
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
         </div>
       )}
     </div>

@@ -6,17 +6,14 @@ import {
   Plus,
   Clock,
   Award,
-  CheckCircle2,
   ArrowRight,
   Cpu,
-  Users,
-  Copy,
-  Check,
-  Search,
-  Layers,
-  Sparkles
 } from 'lucide-react';
-import { Classroom, Lab } from '../types';
+import { Button } from './ui/Button';
+import { Card } from './ui/Card';
+import { EmptyState } from './ui/EmptyState';
+import { PageHeader } from './ui/PageHeader';
+import { StatusBadge } from './ui/StatusBadge';
 
 export const StudentDashboard: React.FC = () => {
   const {
@@ -58,26 +55,26 @@ export const StudentDashboard: React.FC = () => {
       if (sub.status === 'graded' && sub.grade) {
         return {
           label: `Graded (${sub.grade.score}/${sub.grade.maxScore})`,
-          color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          tone: 'success' as const,
           completed: true
         };
       }
       return {
         label: 'Submitted (Under Review)',
-        color: 'bg-blue-50 text-blue-700 border-blue-200',
+        tone: 'info' as const,
         completed: true
       };
     }
     if (activeSession && activeSession.labId === labId && activeSession.state === 'running') {
       return {
         label: 'In Progress (Active Container)',
-        color: 'bg-amber-50 text-amber-700 border-amber-200 animate-pulse',
+        tone: 'warning' as const,
         completed: false
       };
     }
     return {
       label: 'Not Started',
-      color: 'bg-gray-100 text-gray-600 border-gray-200',
+      tone: 'neutral' as const,
       completed: false
     };
   };
@@ -108,21 +105,21 @@ export const StudentDashboard: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Student Welcome Banner */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e3e6eb] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <Card padding="none" className="flex flex-col justify-between gap-6 rounded-3xl p-6 shadow-sm md:flex-row md:items-center sm:p-8">
         <div className="flex items-center space-x-4">
           <img
             src={currentUser.avatar}
             alt={currentUser.name}
-            className="w-16 h-16 rounded-2xl object-cover ring-2 ring-blue-100 shadow-md"
+            className="h-16 w-16 rounded-2xl object-cover ring-2 ring-accentOrange/20 shadow-md"
           />
           <div>
             <div className="flex items-center space-x-2">
               <h1 className="text-2xl font-black text-[#15171c] tracking-tight">
                 Welcome, {currentUser.name}
               </h1>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#2b59ff] font-mono font-bold">
+              <StatusBadge tone="brand" className="font-mono">
                 {currentUser.studentId || 'Student'}
-              </span>
+              </StatusBadge>
             </div>
             <p className="text-xs sm:text-sm text-[#6b7382] mt-1">
               {currentUser.department} • Enrolled in {enrolledClassrooms.length} Classrooms
@@ -130,20 +127,21 @@ export const StudentDashboard: React.FC = () => {
           </div>
         </div>
 
-        <button
+        <Button
           onClick={() => { setJoinModalOpen(true); setJoinMsg(null); }}
-          className="px-5 py-2.5 rounded-2xl bg-[#2b59ff] hover:bg-[#1e40eb] text-white font-bold text-xs flex items-center justify-center space-x-2 shadow-md hover-lift transition-all btn-tactile"
+          size="sm"
+          className="rounded-2xl px-5 text-xs shadow-md"
         >
           <Plus className="w-4 h-4" />
           <span>Join a Classroom</span>
-        </button>
-      </div>
+        </Button>
+      </Card>
 
       {/* Active Running Container Session Alert */}
       {activeSession && activeSession.state === 'running' && (
-        <div className="p-5 rounded-2xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm animate-pop-in">
+        <Card padding="none" className="flex flex-col justify-between gap-4 rounded-2xl border-accentOrange p-5 shadow-sm animate-pop-in sm:flex-row sm:items-center">
           <div className="flex items-center space-x-3.5">
-            <div className="w-10 h-10 rounded-xl bg-white border border-blue-200 flex items-center justify-center flex-shrink-0 text-[#2b59ff] shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-white border border-[var(--line)] flex items-center justify-center flex-shrink-0 text-accentOrange shadow-sm">
               <Cpu className="w-5 h-5 animate-pulse" />
             </div>
             <div>
@@ -162,42 +160,45 @@ export const StudentDashboard: React.FC = () => {
               </p>
             </div>
           </div>
-          <button
+          <Button
             onClick={() => {
               setActiveLabId(activeSession.labId);
               setActiveTab('workspace');
             }}
-            className="px-5 py-2 rounded-xl bg-[#15171c] hover:bg-[#252830] text-white font-bold text-xs flex items-center justify-center space-x-2 shadow-sm transition-all btn-tactile hover-lift"
+            variant="secondary"
+            size="sm"
+            className="rounded-xl px-5 text-xs"
           >
             <span>Resume Terminal</span>
             <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+          </Button>
+        </Card>
       )}
 
       {/* Enrolled Classrooms Carousel / Cards */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold uppercase tracking-wider text-[#15171c] flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-[#2b59ff]" />
+            <BookOpen className="w-4 h-4 text-accentOrange" />
             <span>My Classrooms ({enrolledClassrooms.length})</span>
           </h2>
         </div>
 
         {enrolledClassrooms.length === 0 ? (
-          <div className="p-8 text-center rounded-2xl border-2 border-dashed border-[#e3e6eb] bg-white">
-            <BookOpen className="w-8 h-8 text-[#6b7382] mx-auto mb-2 opacity-50" />
-            <p className="text-sm font-bold text-[#15171c]">You haven't joined any classrooms yet</p>
-            <p className="text-xs text-[#6b7382] mt-1 max-w-sm mx-auto">
-              Ask your instructor for their classroom join code (e.g. <code>OS-303</code>) and enter it below.
-            </p>
-            <button
-              onClick={() => { setJoinModalOpen(true); setJoinMsg(null); }}
-              className="mt-3 px-4 py-2 rounded-xl bg-[#2b59ff] text-white text-xs font-bold shadow-sm"
-            >
-              Enter Classroom Code
-            </button>
-          </div>
+          <EmptyState
+            icon={<BookOpen className="h-8 w-8" />}
+            title="You haven't joined any classrooms yet"
+            description={<>Ask your instructor for their classroom join code (e.g. <code>OS-303</code>) and enter it below.</>}
+            className="p-8"
+            action={(
+              <Button
+                size="sm"
+                onClick={() => { setJoinModalOpen(true); setJoinMsg(null); }}
+              >
+                Enter Classroom Code
+              </Button>
+            )}
+          />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {enrolledClassrooms.map(c => {
@@ -205,19 +206,21 @@ export const StudentDashboard: React.FC = () => {
               const classroomLabCount = labs.filter(l => l.classroomId === c.id).length;
 
               return (
-                <div
+                <button
+                  type="button"
                   key={c.id}
                   onClick={() => setSelectedClassroomId(isSelected ? 'all' : c.id)}
-                  className={`p-5 rounded-2xl border transition-all cursor-pointer bg-white ${
+                  aria-pressed={isSelected}
+                  className={`block w-full rounded-2xl border bg-white p-5 text-left transition-all ${
                     isSelected
-                      ? 'border-[#2b59ff] ring-2 ring-blue-500/10 shadow-md'
-                      : 'border-[#e3e6eb] hover:border-gray-300 shadow-sm'
+                      ? 'border-accentOrange shadow-md ring-2 ring-accentOrange/10'
+                      : 'border-[var(--line)] shadow-sm hover:border-gray-300'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#2b59ff] border border-blue-200">
+                    <StatusBadge tone="brand" className="font-mono">
                       {c.code}
-                    </span>
+                    </StatusBadge>
                     <span className="text-[11px] text-[#6b7382] font-medium">{c.section}</span>
                   </div>
 
@@ -226,11 +229,11 @@ export const StudentDashboard: React.FC = () => {
 
                   <div className="mt-4 pt-3 border-t border-[#f4f5f7] flex items-center justify-between text-xs text-[#6b7382]">
                     <span>{classroomLabCount} Practicals</span>
-                    <span className="text-[#2b59ff] font-semibold text-[11px]">
+                    <span className="text-accentOrange font-semibold text-[11px]">
                       {isSelected ? 'Viewing Labs' : 'Filter by Class'}
                     </span>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -238,18 +241,19 @@ export const StudentDashboard: React.FC = () => {
       </div>
 
       {/* Assigned Labs List */}
-      <div className="bg-white rounded-3xl border border-[#e3e6eb] shadow-sm p-6 sm:p-8 space-y-6">
+      <Card padding="none" className="space-y-6 rounded-3xl p-6 shadow-sm sm:p-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#e3e6eb]">
-          <div className="flex items-center space-x-2">
-            <Terminal className="w-5 h-5 text-[#2b59ff]" />
-            <h2 className="text-lg font-black text-[#15171c]">
-              Assigned Lab Practicals
-            </h2>
-          </div>
+          <PageHeader
+            level="h2"
+            title="Assigned Lab Practicals"
+            icon={<Terminal className="h-5 w-5" />}
+          />
 
           <div className="flex items-center space-x-2">
             <div className="flex items-center bg-[#f4f5f7] p-1 rounded-xl border border-[#e3e6eb] text-xs font-bold">
               <button
+                type="button"
+                aria-pressed={filter === 'all'}
                 onClick={() => setFilter('all')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   filter === 'all' ? 'bg-white text-[#15171c] shadow-sm' : 'text-[#6b7382]'
@@ -258,6 +262,8 @@ export const StudentDashboard: React.FC = () => {
                 All ({availableLabs.length})
               </button>
               <button
+                type="button"
+                aria-pressed={filter === 'pending'}
                 onClick={() => setFilter('pending')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   filter === 'pending' ? 'bg-white text-[#15171c] shadow-sm' : 'text-[#6b7382]'
@@ -266,6 +272,8 @@ export const StudentDashboard: React.FC = () => {
                 Pending
               </button>
               <button
+                type="button"
+                aria-pressed={filter === 'completed'}
                 onClick={() => setFilter('completed')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   filter === 'completed' ? 'bg-white text-[#15171c] shadow-sm' : 'text-[#6b7382]'
@@ -278,9 +286,7 @@ export const StudentDashboard: React.FC = () => {
         </div>
 
         {filteredLabs.length === 0 ? (
-          <div className="p-10 text-center text-[#6b7382] text-xs">
-            No lab practicals found for the selected filter.
-          </div>
+          <EmptyState title="No lab practicals found" description="No lab practicals found for the selected filter." />
         ) : (
           <div className="space-y-4">
             {filteredLabs.map(lab => {
@@ -288,9 +294,10 @@ export const StudentDashboard: React.FC = () => {
               const classroom = classrooms.find(c => c.id === lab.classroomId);
 
               return (
-                <div
+                <Card
                   key={lab.id}
-                  className="p-5 rounded-2xl border border-[#e3e6eb] bg-[#fcfdfe] hover:bg-white hover:border-gray-300 shadow-sm transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+                  padding="none"
+                  className="flex flex-col justify-between gap-4 rounded-2xl border-[var(--line)] bg-[#fcfdfe] p-5 shadow-sm transition-all hover:border-gray-300 hover:bg-white md:flex-row md:items-center"
                 >
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -300,9 +307,9 @@ export const StudentDashboard: React.FC = () => {
                       <h3 className="text-sm font-bold text-[#15171c]">
                         {lab.title}
                       </h3>
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${status.color}`}>
+                      <StatusBadge tone={status.tone} className={status.tone === 'warning' ? 'animate-pulse' : ''}>
                         {status.label}
-                      </span>
+                      </StatusBadge>
                     </div>
 
                     <p className="text-xs text-[#6b7382] line-clamp-2">
@@ -311,51 +318,52 @@ export const StudentDashboard: React.FC = () => {
 
                     <div className="flex items-center gap-4 text-[11px] text-[#6b7382]">
                       <span className="flex items-center gap-1">
-                        <Award className="w-3.5 h-3.5 text-purple-600" />
+                        <Award className="w-3.5 h-3.5 text-accentOrange" />
                         <span>{lab.totalPoints} Marks</span>
                       </span>
                       <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-blue-600" />
+                        <Clock className="w-3.5 h-3.5 text-accentOrange" />
                         <span>Due: {new Date(lab.dueAt).toLocaleDateString()}</span>
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center space-x-2.5 flex-shrink-0">
-                    <button
+                    <Button
                       onClick={() => {
                         setActiveLabId(lab.id);
                         startLabSession(lab.id);
                       }}
-                      className="px-5 py-2.5 rounded-xl bg-[#2b59ff] hover:bg-[#1e40eb] text-white font-bold text-xs flex items-center space-x-1.5 shadow-md btn-tactile hover-lift"
+                      size="sm"
+                      className="rounded-xl px-5 text-xs shadow-md"
                     >
                       <Terminal className="w-4 h-4" />
                       <span>{status.completed ? 'Re-open Lab' : 'Launch Lab'}</span>
-                    </button>
+                    </Button>
                   </div>
-                </div>
+                </Card>
               );
             })}
           </div>
         )}
-      </div>
+      </Card>
 
       {/* JOIN CLASSROOM MODAL */}
       {joinModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
-          <div className="relative w-full max-w-md rounded-3xl bg-white border border-[#e3e6eb] shadow-2xl p-6 sm:p-8 space-y-5 animate-pop-in">
+          <Card as="section" padding="none" role="dialog" aria-modal="true" aria-labelledby="join-classroom-title" className="relative w-full max-w-md space-y-5 rounded-3xl p-6 shadow-2xl animate-pop-in sm:p-8">
             <div className="text-center space-y-1">
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#15171c] text-white mx-auto shadow-md">
-                <BookOpen className="w-6 h-6 text-[#2b59ff]" />
+                <BookOpen className="w-6 h-6 text-accentOrange" />
               </div>
-              <h2 className="text-2xl font-black text-[#15171c]">Join a Classroom</h2>
+              <h2 id="join-classroom-title" className="text-2xl font-black text-[#15171c]">Join a Classroom</h2>
               <p className="text-xs text-[#6b7382]">
                 Enter the classroom code provided by your teacher
               </p>
             </div>
 
             {joinMsg && (
-              <div className={`p-3 rounded-xl border text-xs font-semibold ${
+              <div role="status" aria-live="polite" className={`p-3 rounded-xl border text-xs font-semibold ${
                 joinMsg.success ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-700'
               }`}>
                 {joinMsg.text}
@@ -364,63 +372,72 @@ export const StudentDashboard: React.FC = () => {
 
             <form onSubmit={handleJoinSubmit} className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-[#15171c] block mb-1">
+                <label htmlFor="classroom-code" className="text-xs font-bold text-[#15171c] block mb-1">
                   Classroom Code
                 </label>
                 <input
+                  id="classroom-code"
                   type="text"
                   required
                   value={joinCode}
                   onChange={e => setJoinCode(e.target.value.toUpperCase())}
                   placeholder="e.g. OS-303 or DSA-201"
-                  className="w-full px-4 py-3 rounded-xl border border-[#e3e6eb] text-sm font-mono font-bold text-[#15171c] focus:outline-none focus:border-[#2b59ff] uppercase tracking-wider text-center"
+                  className="w-full px-4 py-3 rounded-xl border border-[#e3e6eb] text-sm font-mono font-bold text-[#15171c] focus:outline-none focus:border-accentOrange uppercase tracking-wider text-center"
                 />
               </div>
 
               <div className="p-3 rounded-xl bg-[#f8f9fa] border border-[#e3e6eb] text-[11px] text-[#6b7382]">
                 <p className="font-bold text-[#15171c] mb-1">Available demo codes:</p>
                 <div className="flex gap-2">
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setJoinCode('OS-303')}
-                    className="px-2 py-0.5 rounded bg-white border border-[#e3e6eb] text-[10px] font-mono font-bold text-[#2b59ff]"
+                    className="min-h-0 rounded px-2 py-0.5 text-[10px] font-mono text-accentOrange"
                   >
                     OS-303
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setJoinCode('DSA-201')}
-                    className="px-2 py-0.5 rounded bg-white border border-[#e3e6eb] text-[10px] font-mono font-bold text-[#2b59ff]"
+                    className="min-h-0 rounded px-2 py-0.5 text-[10px] font-mono text-accentOrange"
                   >
                     DSA-201
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setJoinCode('CLOUD-401')}
-                    className="px-2 py-0.5 rounded bg-white border border-[#e3e6eb] text-[10px] font-mono font-bold text-[#2b59ff]"
+                    className="min-h-0 rounded px-2 py-0.5 text-[10px] font-mono text-accentOrange"
                   >
                     CLOUD-401
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               <div className="flex items-center justify-end space-x-2 pt-2">
-                <button
+                <Button
                   type="button"
                   onClick={() => setJoinModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-[#e3e6eb] text-xs font-semibold text-[#6b7382]"
+                  variant="secondary"
+                  size="sm"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#2b59ff] hover:bg-[#1e40eb] text-white text-xs font-bold shadow-md btn-tactile hover-lift"
+                  size="sm"
+                  className="px-5 text-xs shadow-md"
                 >
                   Join Classroom
-                </button>
+                </Button>
               </div>
             </form>
-          </div>
+          </Card>
         </div>
       )}
     </div>

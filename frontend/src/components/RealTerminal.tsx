@@ -355,8 +355,7 @@ export const RealTerminal: React.FC<RealTerminalProps> = ({
       {/* Terminal Viewport */}
       <div
         ref={terminalContainerRef}
-        className="flex-1 w-full p-2 overflow-hidden"
-        style={{ minHeight: '380px' }}
+        className="flex-1 w-full px-3 py-2 overflow-hidden"
       />
 
       {/* Error Banner if connection fails */}

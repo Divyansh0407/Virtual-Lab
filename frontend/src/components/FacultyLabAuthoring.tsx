@@ -8,12 +8,12 @@ import {
   CheckCircle2,
   HelpCircle,
   Layers,
-  ArrowRight,
-  Sparkles,
-  Calendar,
-  Award
+  ArrowRight
 } from 'lucide-react';
-import { Lab, LabFile, LabQuestion } from '../types';
+import { LabFile, LabQuestion } from '../types';
+import { Button } from './ui/Button';
+import { Card } from './ui/Card';
+import { PageHeader } from './ui/PageHeader';
 
 export const FacultyLabAuthoring: React.FC = () => {
   const { classrooms, createLab, setActiveTab, currentUser } = useApp();
@@ -147,62 +147,50 @@ Describe the practical objectives and target outcomes for the student here.
   return (
     <div className="space-y-6 max-w-5xl mx-auto animate-fade-in">
       {/* Banner */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e3e6eb] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-[#15171c] text-white flex items-center justify-center shadow-sm">
-              <BookOpen className="w-5 h-5 text-[#2b59ff]" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-black text-[#15171c] tracking-tight">
-                Author New Practical Lab
-              </h1>
-              <p className="text-xs text-[#6b7382]">
-                Design interactive Linux container assignments with starter code and rubric questions
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('classrooms')}
-          className="text-xs font-bold text-[#6b7382] hover:text-[#15171c] px-4 py-2 rounded-xl border border-[#e3e6eb] bg-[#f8f9fa] hover:bg-white"
-        >
-          Back to Classrooms
-        </button>
-      </div>
+      <Card padding="none" className="rounded-3xl p-6 shadow-sm sm:p-8">
+        <PageHeader
+          title="Author New Practical Lab"
+          description="Design interactive Linux container assignments with starter code and rubric questions"
+          icon={<BookOpen className="h-5 w-5" />}
+          actions={(
+            <Button type="button" variant="secondary" size="sm" onClick={() => setActiveTab('classrooms')}>
+              Back to Classrooms
+            </Button>
+          )}
+        />
+      </Card>
 
       {publishedSuccess && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 flex items-center gap-2 animate-pop-in">
+        <div role="status" aria-live="polite" className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 flex items-center gap-2 animate-pop-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           <span>Lab published successfully! Redirecting to classroom hub...</span>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">
+        <div role="alert" className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">
           {errorMsg}
         </div>
       )}
 
       <form onSubmit={handlePublish} className="space-y-6">
         {/* Section 1: Target Classroom & Basic Info */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e3e6eb] shadow-sm space-y-4">
+        <Card className="space-y-4 rounded-3xl">
           <h2 className="text-sm uppercase font-bold text-[#15171c] tracking-wider flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#2b59ff]" />
+            <Layers className="w-4 h-4 text-accentOrange" />
             <span>Step 1: Classroom & Practical Metadata</span>
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-bold text-[#15171c] block mb-1">
+              <label htmlFor="authoring-classroom" className="text-xs font-bold text-[#15171c] block mb-1">
                 Assign to Classroom
               </label>
               <select
+                id="authoring-classroom"
                 value={selectedClassroomId}
                 onChange={e => setSelectedClassroomId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#e3e6eb] text-xs text-[#15171c] bg-[#f8f9fa] focus:outline-none focus:border-[#2b59ff]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#e3e6eb] text-xs text-[#15171c] bg-[#f8f9fa] focus:outline-none focus:border-accentOrange"
               >
                 {classrooms.map(c => (
                   <option key={c.id} value={c.id}>
@@ -213,67 +201,71 @@ Describe the practical objectives and target outcomes for the student here.
             </div>
 
             <div>
-              <label className="text-xs font-bold text-[#15171c] block mb-1">
+              <label htmlFor="authoring-due-date" className="text-xs font-bold text-[#15171c] block mb-1">
                 Due Date & Time
               </label>
               <input
+                id="authoring-due-date"
                 type="datetime-local"
                 value={dueAt}
                 onChange={e => setDueAt(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#e3e6eb] text-xs text-[#15171c] bg-[#f8f9fa] focus:outline-none focus:border-[#2b59ff]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#e3e6eb] text-xs text-[#15171c] bg-[#f8f9fa] focus:outline-none focus:border-accentOrange"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-bold text-[#15171c] block mb-1">
+            <label htmlFor="authoring-title" className="text-xs font-bold text-[#15171c] block mb-1">
               Lab Practical Title
             </label>
             <input
+              id="authoring-title"
               type="text"
               required
               value={title}
               onChange={e => setTitle(e.target.value)}
               placeholder="e.g. Lab 04: Socket Programming & TCP Handshakes"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#e3e6eb] text-xs font-bold text-[#15171c] focus:outline-none focus:border-[#2b59ff]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#e3e6eb] text-xs font-bold text-[#15171c] focus:outline-none focus:border-accentOrange"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label className="text-xs font-bold text-[#15171c] block mb-1">
+              <label htmlFor="authoring-summary" className="text-xs font-bold text-[#15171c] block mb-1">
                 Short Description / Learning Goal
               </label>
               <input
+                id="authoring-summary"
                 type="text"
                 required
                 value={shortDesc}
                 onChange={e => setShortDesc(e.target.value)}
                 placeholder="Brief summary shown on student cards..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#e3e6eb] text-xs text-[#15171c] focus:outline-none focus:border-[#2b59ff]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#e3e6eb] text-xs text-[#15171c] focus:outline-none focus:border-accentOrange"
               />
             </div>
 
             <div>
-              <label className="text-xs font-bold text-[#15171c] block mb-1">
+              <label htmlFor="authoring-points" className="text-xs font-bold text-[#15171c] block mb-1">
                 Total Marks
               </label>
               <input
+                id="authoring-points"
                 type="number"
                 min={1}
                 max={100}
                 value={totalPoints}
                 onChange={e => setTotalPoints(Number(e.target.value))}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#e3e6eb] text-xs text-[#15171c] focus:outline-none focus:border-[#2b59ff]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#e3e6eb] text-xs text-[#15171c] focus:outline-none focus:border-accentOrange"
               />
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* Section 2: Instructions */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e3e6eb] shadow-sm space-y-3">
+        <Card className="space-y-3 rounded-3xl">
           <h2 className="text-sm uppercase font-bold text-[#15171c] tracking-wider flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-[#2b59ff]" />
+            <BookOpen className="w-4 h-4 text-accentOrange" />
             <span>Step 2: Lab Tasks & Instructions (Markdown)</span>
           </h2>
           <p className="text-xs text-[#6b7382]">
@@ -281,17 +273,18 @@ Describe the practical objectives and target outcomes for the student here.
           </p>
 
           <textarea
+            aria-label="Lab tasks and instructions in Markdown"
             rows={8}
             value={instructions}
             onChange={e => setInstructions(e.target.value)}
-            className="w-full p-4 rounded-2xl border border-[#e3e6eb] text-xs font-mono text-[#15171c] bg-[#f8f9fa] focus:outline-none focus:border-[#2b59ff] leading-relaxed"
+            className="w-full p-4 rounded-2xl border border-[#e3e6eb] text-xs font-mono text-[#15171c] bg-[#f8f9fa] focus:outline-none focus:border-accentOrange leading-relaxed"
           />
-        </div>
+        </Card>
 
         {/* Section 3: Starter Files */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e3e6eb] shadow-sm space-y-4">
+        <Card className="space-y-4 rounded-3xl">
           <h2 className="text-sm uppercase font-bold text-[#15171c] tracking-wider flex items-center gap-2">
-            <FileCode className="w-4 h-4 text-[#2b59ff]" />
+            <FileCode className="w-4 h-4 text-accentOrange" />
             <span>Step 3: Starter Files in Container</span>
           </h2>
           <p className="text-xs text-[#6b7382]">
@@ -300,18 +293,22 @@ Describe the practical objectives and target outcomes for the student here.
 
           <div className="space-y-3">
             {starterFiles.map((file, idx) => (
-              <div key={idx} className="p-3 rounded-2xl border border-[#e3e6eb] bg-[#fcfdfe] space-y-2">
+              <Card key={idx} padding="compact" className="space-y-2 bg-[#fcfdfe]">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono font-bold text-[#15171c]">{file.name}</span>
-                  <button
+                  <Button
                     type="button"
                     onClick={() => removeStarterFile(idx)}
-                    className="text-gray-400 hover:text-rose-600 p-1"
+                    variant="ghost"
+                    size="sm"
+                    className="min-h-0 p-1 text-gray-400 hover:text-rose-600"
+                    aria-label={`Remove ${file.name}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  </Button>
                 </div>
                 <textarea
+                  aria-label={`Contents of ${file.name}`}
                   rows={4}
                   value={file.content}
                   onChange={e => {
@@ -322,86 +319,97 @@ Describe the practical objectives and target outcomes for the student here.
                   }}
                   className="w-full p-2.5 rounded-xl border border-[#e3e6eb] text-xs font-mono text-[#15171c] bg-white"
                 />
-              </div>
+              </Card>
             ))}
 
             <div className="flex gap-2">
               <input
+                aria-label="New starter file name"
                 type="text"
                 value={newFileName}
                 onChange={e => setNewFileName(e.target.value)}
                 placeholder="New filename (e.g. server.c, main.py)"
                 className="flex-1 px-3 py-2 rounded-xl border border-[#e3e6eb] text-xs font-mono text-[#15171c]"
               />
-              <button
+              <Button
                 type="button"
                 onClick={addStarterFile}
-                className="px-4 py-2 rounded-xl bg-[#15171c] hover:bg-[#252830] text-white text-xs font-bold flex items-center space-x-1"
+                variant="secondary"
+                size="sm"
+                className="rounded-xl text-xs"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5 text-accentOrange" />
                 <span>Add File</span>
-              </button>
+              </Button>
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* Section 4: Evaluation Questions */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#e3e6eb] shadow-sm space-y-4">
+        <Card className="space-y-4 rounded-3xl">
           <h2 className="text-sm uppercase font-bold text-[#15171c] tracking-wider flex items-center gap-2">
-            <HelpCircle className="w-4 h-4 text-[#2b59ff]" />
+            <HelpCircle className="w-4 h-4 text-accentOrange" />
             <span>Step 4: Submission Questions & Rubric</span>
           </h2>
 
           <div className="space-y-3">
             {questions.map((q) => (
-              <div key={q.id} className="p-3.5 rounded-2xl border border-[#e3e6eb] bg-[#fcfdfe] flex items-center justify-between gap-3">
+              <Card key={q.id} padding="compact" className="flex items-center justify-between gap-3 bg-[#fcfdfe]">
                 <div className="flex-1 text-xs text-[#15171c] font-medium">{q.prompt}</div>
-                <button
+                <Button
                   type="button"
                   onClick={() => removeQuestion(q.id)}
-                  className="text-gray-400 hover:text-rose-600 p-1"
+                  variant="ghost"
+                  size="sm"
+                  className="min-h-0 p-1 text-gray-400 hover:text-rose-600"
+                  aria-label="Remove question"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
+                </Button>
+              </Card>
             ))}
 
             <div className="flex gap-2">
               <input
+                aria-label="New evaluation question prompt"
                 type="text"
                 value={newQuestionPrompt}
                 onChange={e => setNewQuestionPrompt(e.target.value)}
                 placeholder="Add evaluation question prompt for student submission..."
                 className="flex-1 px-3 py-2 rounded-xl border border-[#e3e6eb] text-xs text-[#15171c]"
               />
-              <button
+              <Button
                 type="button"
                 onClick={addQuestion}
-                className="px-4 py-2 rounded-xl bg-[#15171c] hover:bg-[#252830] text-white text-xs font-bold flex items-center space-x-1"
+                variant="secondary"
+                size="sm"
+                className="rounded-xl text-xs"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5 text-accentOrange" />
                 <span>Add Question</span>
-              </button>
+              </Button>
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* Submit */}
         <div className="flex items-center justify-end space-x-3 pt-4">
-          <button
+          <Button
             type="button"
             onClick={() => setActiveTab('classrooms')}
-            className="px-5 py-2.5 rounded-xl border border-[#e3e6eb] text-xs font-semibold text-[#6b7382]"
+            variant="secondary"
+            size="sm"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
-            className="px-6 py-3 rounded-2xl bg-[#2b59ff] hover:bg-[#1e40eb] text-white font-bold text-xs shadow-md btn-tactile hover-lift flex items-center space-x-2"
+            size="sm"
+            className="rounded-2xl px-6 text-xs shadow-md"
           >
             <span>Publish Lab Practical to Classroom</span>
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
       </form>
     </div>

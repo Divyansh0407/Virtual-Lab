@@ -2,7 +2,7 @@ import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/Navbar';
 import { AuthModal } from './components/AuthModal';
-import { LandingPage } from './components/LandingPage';
+import { LandingPageRefresh } from './components/LandingPageRefresh';
 import { StudentDashboard } from './components/StudentDashboard';
 import { TeacherClassroomView } from './components/TeacherClassroomView';
 import { FacultyLabAuthoring } from './components/FacultyLabAuthoring';
@@ -10,6 +10,8 @@ import { FacultyGradingQueue } from './components/FacultyGradingQueue';
 import { LabWorkspace } from './components/LabWorkspace';
 import { StudentGradesView } from './components/StudentGradesView';
 import { Lock, LogIn } from 'lucide-react';
+import { Button } from './components/ui/Button';
+import { StatusBadge } from './components/ui/StatusBadge';
 
 const MainLayout: React.FC = () => {
   const {
@@ -28,7 +30,7 @@ const MainLayout: React.FC = () => {
   const shouldRenderLanding = !isAuthenticated || activeTab === 'landing';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f4f5f7] text-[#15171c]">
+    <div className="app-shell min-h-screen flex flex-col text-[#15171c]">
       <Navbar />
 
       {/* Auth Modal with Student/Teacher Bifurcation & 1-Click Demo Login */}
@@ -40,26 +42,31 @@ const MainLayout: React.FC = () => {
 
       {/* Unauthenticated top prompt when attempting to view protected tab */}
       {!isAuthenticated && isProtectedTab && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900">
-          <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Lock className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
-              <span>Authentication required: Please sign in as a Student or Teacher to access practicals.</span>
+        <div className="border-b border-[var(--line)] bg-white px-4 py-2 text-xs text-[var(--ink)]">
+          <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <StatusBadge tone="brand" className="shrink-0">
+                <Lock className="h-3 w-3" /> Sign in required
+              </StatusBadge>
+              <span className="hidden sm:inline">Please sign in as a Student or Teacher to access practicals.</span>
             </div>
-            <button
+            <Button
+              type="button"
+              size="sm"
+              variant="accent-outline"
               onClick={() => setAuthModalOpen('login')}
-              className="font-bold underline text-amber-950 hover:text-black ml-4"
+              className="shrink-0 text-accentOrange"
             >
-              Sign In Now
-            </button>
+              Sign in
+            </Button>
           </div>
         </div>
       )}
 
       {/* Main Workspace Router */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="app-main flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {shouldRenderLanding ? (
-          <LandingPage />
+          <LandingPageRefresh />
         ) : isTeacher ? (
           /* TEACHER VIEWS */
           <>
@@ -85,15 +92,15 @@ const MainLayout: React.FC = () => {
       </main>
 
       {/* Clean Footer */}
-      <footer className="border-t border-[#e3e6eb] bg-white py-8 px-4 sm:px-6 lg:px-8 text-xs text-[#6b7382]">
+      <footer className="app-footer border-t border-[#e3e6eb] bg-white py-6 px-4 sm:px-6 lg:px-8 text-xs text-[#6b7382]">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center space-x-2.5">
-            <div className="w-6 h-6 rounded-md bg-[#15171c] flex items-center justify-center p-1">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#2b59ff]"></div>
+            <div className="w-6 h-6 rounded-md bg-primaryDark flex items-center justify-center p-1">
+              <div className="w-1.5 h-1.5 rounded-full bg-accentOrange"></div>
             </div>
             <span className="font-bold text-[#15171c]">VirtualLab</span>
             <span>—</span>
-            <span>Cloud-Based Interactive Linux Laboratory</span>
+            <span>Linux practicals for the classroom</span>
           </div>
 
           <div className="flex items-center space-x-6 text-xs font-semibold">
@@ -110,12 +117,14 @@ const MainLayout: React.FC = () => {
                 Logged in as {currentUser.name} ({isTeacher ? 'Teacher' : 'Student'})
               </span>
             ) : (
-              <button
+              <Button
                 onClick={() => setAuthModalOpen('login')}
-                className="text-[#2b59ff] hover:underline flex items-center gap-1 font-bold"
+                variant="accent-ghost"
+                size="sm"
+                className="text-accentOrange hover:underline"
               >
                 <LogIn className="w-3.5 h-3.5" /> Sign In to Portal
-              </button>
+              </Button>
             )}
           </div>
         </div>

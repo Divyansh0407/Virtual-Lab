@@ -16,6 +16,8 @@ import {
   RefreshCw,
   GraduationCap
 } from 'lucide-react';
+import { Button } from './ui/Button';
+import { StatusBadge } from './ui/StatusBadge';
 
 export const Navbar: React.FC = () => {
   const {
@@ -58,42 +60,37 @@ export const Navbar: React.FC = () => {
   const navLinks = getNavLinks();
 
   return (
-    <header className="sticky top-3 sm:top-5 z-50 w-full px-4 sm:px-6 lg:px-8 flex flex-col items-center pointer-events-none transition-all duration-300">
-      <div className="w-full max-w-7xl liquid-glass-navbar rounded-full px-4 sm:px-6 py-2.5 h-16 flex items-center justify-between pointer-events-auto transition-all duration-300">
+    <header className="app-header sticky top-0 z-50 w-full">
+      <div className="app-header-inner mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 h-[76px] flex items-center justify-between">
         {/* Brand Logo */}
-        <div
-          className="flex items-center space-x-2.5 cursor-pointer group pl-1"
+        <button
+          type="button"
+          aria-label="Go to VirtualLab home"
+          className="app-brand flex items-center space-x-2.5 group pl-1"
           onClick={() => setActiveTab(isAuthenticated ? (isTeacher ? 'classrooms' : 'dashboard') : 'landing')}
         >
-          <div className="w-8 h-8 rounded-xl liquid-logo-box flex items-center justify-center p-1.5 transition-transform duration-200 group-hover:scale-105">
-            <div className="w-3.5 h-3.5 bg-[#15171c] rotate-45 rounded-[2px] shadow-sm flex items-center justify-center">
-              <div className="w-1.5 h-1.5 bg-[#2b59ff] rounded-full"></div>
-            </div>
+          <div className="app-brand-mark w-9 h-9 rounded-xl bg-primaryDark text-white flex items-center justify-center transition-transform duration-200 group-hover:scale-[1.03]">
+            <Terminal className="w-4 h-4 text-accentOrange" strokeWidth={2} />
           </div>
-          <div className="flex items-center space-x-1.5">
-            <span className="font-bold text-sm tracking-tight text-[#15171c]">
-              VirtualLab
-            </span>
-          </div>
-        </div>
+          <span className="app-brand-name font-semibold text-[16px] tracking-tight text-primaryDark">VirtualLab</span>
+        </button>
 
         {/* Center Nav Links */}
-        <nav className="hidden md:flex items-center space-x-1">
+        <nav className="app-primary-nav hidden lg:flex items-center space-x-1" aria-label="Main navigation">
           {navLinks.map(link => {
             const isActive = activeTab === link.id;
+            const Icon = link.icon;
             return (
               <button
                 key={link.id}
                 onClick={() => setActiveTab(link.id)}
-                className={`relative px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
-                  isActive
-                    ? 'bg-white/95 text-[#15171c] shadow-[0_1px_3px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,1)] border border-white/80'
-                    : 'text-[#6b7382] hover:text-[#15171c] hover:bg-white/40'
-                }`}
+                aria-current={isActive ? 'page' : undefined}
+                className={`app-primary-nav-link ${isActive ? 'is-active' : ''}`}
               >
+                <Icon className="h-3.5 w-3.5" strokeWidth={1.9} />
                 <span>{link.label}</span>
                 {link.badge && (
-                  <span className="ml-1.5 inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span className="nav-active-dot ml-0.5 inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-label="Active session" />
                 )}
               </button>
             );
@@ -101,22 +98,16 @@ export const Navbar: React.FC = () => {
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center space-x-2">
+        <div className="app-header-actions flex items-center space-x-2">
           {/* Live AWS Backend Status Pill */}
           <button
             onClick={checkBackendHealth}
             title={backendStatus.online ? 'AWS EC2 backend & Docker are online' : 'Click to retry backend connection'}
-            className={`hidden sm:flex items-center space-x-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border transition-all ${
-              backendStatus.online
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'bg-rose-50 text-rose-700 border-rose-200'
-            }`}
+            className={`backend-status-pill hidden sm:flex items-center space-x-1.5 ${backendStatus.online ? 'is-online' : 'is-offline'}`}
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${
-              backendStatus.online ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'
-            }`}></span>
+            <span className={`backend-status-dot w-1.5 h-1.5 rounded-full ${backendStatus.online ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`} />
             <span className="font-medium">
-              {backendStatus.online ? 'AWS EC2 Online' : 'AWS EC2 Offline'}
+              {backendStatus.online ? 'Backend online' : 'Backend offline'}
             </span>
             {backendStatus.checking && (
               <RefreshCw className="w-2.5 h-2.5 animate-spin ml-0.5 text-gray-400" />
@@ -124,37 +115,42 @@ export const Navbar: React.FC = () => {
           </button>
 
           {!isAuthenticated ? (
-            <div className="flex items-center space-x-2">
+            <div className="header-guest-actions flex items-center space-x-2">
               <button
                 onClick={() => setAuthModalOpen('login')}
-                className="px-3.5 py-1.5 rounded-full text-xs font-bold text-[#4b5563] hover:text-[#15171c] hover:bg-white/50 transition-all"
+                className="header-signin"
               >
                 Sign In
               </button>
-              <button
+              <Button
+                type="button"
                 onClick={() => setAuthModalOpen('signup')}
-                className="liquid-cta-btn px-4 py-1.5 rounded-full text-white text-xs font-bold shadow-md flex items-center space-x-1.5"
+                size="sm"
+                className="nav-cta min-h-0 rounded-lg px-4 py-2 text-xs"
               >
-                <span>Get Started</span>
+                <span>Try the demo</span>
                 <ArrowRight className="w-3 h-3" />
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="relative">
               <button
                 onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                className="flex items-center space-x-2 p-1 sm:px-2.5 sm:py-1 rounded-full bg-white/70 border border-white/80 hover:bg-white transition-all text-left shadow-sm"
+                aria-expanded={userDropdownOpen}
+                aria-haspopup="menu"
+                aria-label={`Account menu for ${currentUser.name}`}
+                className="account-menu-trigger flex items-center space-x-2 p-1 sm:px-2.5 sm:py-1 rounded-full text-left"
               >
                 <img
                   src={currentUser.avatar}
                   alt={currentUser.name}
-                  className="w-5 h-5 rounded-full object-cover ring-1 ring-gray-200"
+                  className="account-avatar w-6 h-6 rounded-full object-cover ring-1 ring-gray-200"
                 />
                 <div className="hidden sm:block text-left">
                   <span className="text-[11px] font-bold text-[#15171c] leading-tight block">
                     {currentUser.name}
                   </span>
-                  <span className="text-[9px] uppercase font-bold text-[#2b59ff] leading-none block">
+                  <span className="text-[9px] uppercase font-bold text-accentOrange leading-none block">
                     {isTeacher ? 'Teacher' : 'Student'}
                   </span>
                 </div>
@@ -162,13 +158,13 @@ export const Navbar: React.FC = () => {
               </button>
 
               {userDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-72 rounded-3xl bg-white/95 backdrop-blur-xl border border-[#e3e6eb] shadow-2xl p-3 z-50 animate-pop-in space-y-2">
+                <div className="account-menu absolute right-0 mt-2 w-72 rounded-xl bg-white border border-[#e3e6eb] shadow-xl p-3 z-50 animate-pop-in space-y-2">
                   <div className="px-2 py-1.5 border-b border-[#e3e6eb]">
                     <p className="text-xs font-bold text-[#15171c]">{currentUser.name}</p>
                     <p className="text-[11px] text-[#6b7382] truncate">{currentUser.email}</p>
-                    <span className="inline-block mt-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-50 text-[#2b59ff] border border-blue-200">
+                    <StatusBadge tone="brand" className="mt-1 text-[10px] uppercase">
                       Role: {isTeacher ? 'Teacher' : 'Student'}
-                    </span>
+                    </StatusBadge>
                   </div>
 
                   <div className="space-y-1">
@@ -184,7 +180,7 @@ export const Navbar: React.FC = () => {
                         }}
                         className={`w-full flex items-center justify-between p-2 rounded-xl text-left text-xs transition-all ${
                           u.id === currentUser.id
-                            ? 'bg-blue-50 text-[#2b59ff] font-bold'
+                            ? 'bg-accentOrange/10 text-accentOrange font-bold'
                             : 'hover:bg-[#f4f5f7] text-[#15171c]'
                         }`}
                       >
@@ -217,6 +213,23 @@ export const Navbar: React.FC = () => {
           )}
         </div>
       </div>
+      {isAuthenticated && navLinks.length > 0 && (
+        <nav className="app-mobile-nav lg:hidden" aria-label="Main navigation">
+          {navLinks.map(link => (
+            <button
+              key={link.id}
+              type="button"
+              onClick={() => setActiveTab(link.id)}
+              aria-current={activeTab === link.id ? 'page' : undefined}
+              className={activeTab === link.id ? 'is-active' : ''}
+            >
+              <link.icon className="h-3.5 w-3.5" strokeWidth={1.9} />
+              {link.label}
+              {link.badge && <span className="mobile-nav-dot" aria-label="Active session" />}
+            </button>
+          ))}
+        </nav>
+      )}
     </header>
   );
 };

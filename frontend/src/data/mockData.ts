@@ -38,7 +38,7 @@ export const INITIAL_CLASSROOMS: Classroom[] = [
     teacherId: 'teacher-1',
     teacherName: 'Prof. Garvit Dohare',
     description: 'Hands-on practicals in Linux shell navigation, file permissions, process inspection, and bash automation.',
-    color: 'from-blue-600 to-indigo-700',
+    color: 'from-brand-500 to-brand-700',
     studentIds: ['student-1'],
     createdAt: '2026-11-01T09:00:00Z'
   }

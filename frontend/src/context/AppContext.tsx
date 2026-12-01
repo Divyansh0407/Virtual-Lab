@@ -35,7 +35,7 @@ interface AppContextType {
   isAuthenticated: boolean;
   login: (userId: string) => void;
   loginWithCredentials: (identifier: string, passwordInput: string) => { success: boolean; error?: string };
-  signup: (data: { name: string; email: string; password?: string; role: UserRole; department: string; studentId?: string }) => void;
+  signup: (data: { name: string; email: string; password?: string; role: UserRole; department: string; studentId?: string }) => { success: boolean; error?: string };
   logout: () => void;
   authModalOpen: 'login' | 'signup' | null;
   setAuthModalOpen: (mode: 'login' | 'signup' | null) => void;
@@ -73,46 +73,96 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+const APP_STORAGE_KEYS = [
+  'vl_users',
+  'vl_is_authenticated',
+  'vl_current_user_id',
+  'vl_current_role',
+  'vl_classrooms',
+  'vl_labs',
+  'vl_submissions',
+  'vl_seeded_v3'
+];
+const CLASSROOM_BRAND_COLOR = 'from-brand-500 to-brand-700';
+
+const readStoredValue = (key: string): string | null => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const writeStoredValue = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Keep the app usable when browser storage is unavailable.
+  }
+};
+
+const removeStoredValue = (key: string) => {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore storage access failures.
+  }
+};
+
+const readStoredArray = <T,>(key: string, fallback: T[], allowEmpty = true): T[] => {
+  const saved = readStoredValue(key);
+  if (saved === null) return fallback;
+
+  try {
+    const parsed: unknown = JSON.parse(saved);
+    if (Array.isArray(parsed) && (allowEmpty || parsed.length > 0)) {
+      return parsed as T[];
+    }
+  } catch {
+    // Fall back to the seed data when saved JSON is malformed.
+  }
+
+  removeStoredValue(key);
+  return fallback;
+};
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [users, setUsers] = useState<User[]>(() => {
-    const saved = localStorage.getItem('vl_users');
-    return saved ? JSON.parse(saved) : INITIAL_USERS;
+    return readStoredArray('vl_users', INITIAL_USERS, false);
   });
 
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return localStorage.getItem('vl_is_authenticated') === 'true';
+    return readStoredValue('vl_is_authenticated') === 'true';
   });
 
   const [authModalOpen, setAuthModalOpen] = useState<'login' | 'signup' | null>(null);
 
   const [currentUser, setCurrentUser] = useState<User>(() => {
-    const savedId = localStorage.getItem('vl_current_user_id');
+    const savedId = readStoredValue('vl_current_user_id');
     const found = users.find(u => u.id === savedId);
     return found || users[0]; // Default student
   });
 
   const [activeTab, setActiveTab] = useState<string>(() => {
-    const isAuth = localStorage.getItem('vl_is_authenticated') === 'true';
+    const isAuth = readStoredValue('vl_is_authenticated') === 'true';
     if (!isAuth) return 'landing';
-    const role = localStorage.getItem('vl_current_role') || 'student';
+    const role = readStoredValue('vl_current_role') || 'student';
     return role === 'teacher' || role === 'faculty' ? 'classrooms' : 'dashboard';
   });
 
   const [classrooms, setClassrooms] = useState<Classroom[]>(() => {
-    const saved = localStorage.getItem('vl_classrooms');
-    return saved ? JSON.parse(saved) : INITIAL_CLASSROOMS;
+    return readStoredArray('vl_classrooms', INITIAL_CLASSROOMS)
+      .map(classroom => ({ ...classroom, color: CLASSROOM_BRAND_COLOR }));
   });
 
   const [labs, setLabs] = useState<Lab[]>(() => {
-    const saved = localStorage.getItem('vl_labs');
-    return saved ? JSON.parse(saved) : INITIAL_LABS;
+    return readStoredArray('vl_labs', INITIAL_LABS);
   });
 
   const [activeLabId, setActiveLabId] = useState<string>('lab-linux-perm');
 
   const [submissions, setSubmissions] = useState<Submission[]>(() => {
-    const saved = localStorage.getItem('vl_submissions');
-    return saved ? JSON.parse(saved) : INITIAL_SUBMISSIONS;
+    return readStoredArray('vl_submissions', INITIAL_SUBMISSIONS);
   });
 
   const [activeSession, setActiveSession] = useState<LabSession | null>(null);
@@ -127,36 +177,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // State persistence
   useEffect(() => {
-    if (localStorage.getItem('vl_seeded_v3') !== 'true') {
+    if (readStoredValue('vl_seeded_v3') !== 'true') {
       setClassrooms(INITIAL_CLASSROOMS);
       setLabs(INITIAL_LABS);
       setUsers(INITIAL_USERS);
-      localStorage.setItem('vl_classrooms', JSON.stringify(INITIAL_CLASSROOMS));
-      localStorage.setItem('vl_labs', JSON.stringify(INITIAL_LABS));
-      localStorage.setItem('vl_users', JSON.stringify(INITIAL_USERS));
-      localStorage.setItem('vl_seeded_v3', 'true');
+      writeStoredValue('vl_classrooms', JSON.stringify(INITIAL_CLASSROOMS));
+      writeStoredValue('vl_labs', JSON.stringify(INITIAL_LABS));
+      writeStoredValue('vl_users', JSON.stringify(INITIAL_USERS));
+      writeStoredValue('vl_seeded_v3', 'true');
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('vl_users', JSON.stringify(users));
+    writeStoredValue('vl_users', JSON.stringify(users));
   }, [users]);
 
   useEffect(() => {
-    localStorage.setItem('vl_current_user_id', currentUser.id);
-    localStorage.setItem('vl_current_role', currentUser.role);
+    writeStoredValue('vl_current_user_id', currentUser.id);
+    writeStoredValue('vl_current_role', currentUser.role);
   }, [currentUser]);
 
   useEffect(() => {
-    localStorage.setItem('vl_classrooms', JSON.stringify(classrooms));
+    writeStoredValue('vl_classrooms', JSON.stringify(classrooms));
   }, [classrooms]);
 
   useEffect(() => {
-    localStorage.setItem('vl_labs', JSON.stringify(labs));
+    writeStoredValue('vl_labs', JSON.stringify(labs));
   }, [labs]);
 
   useEffect(() => {
-    localStorage.setItem('vl_submissions', JSON.stringify(submissions));
+    writeStoredValue('vl_submissions', JSON.stringify(submissions));
   }, [submissions]);
 
   // Periodic Backend Health Check
@@ -208,9 +258,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const target = users.find(u => u.id === userId) || users[0];
     setCurrentUser(target);
     setIsAuthenticated(true);
-    localStorage.setItem('vl_is_authenticated', 'true');
-    localStorage.setItem('vl_current_user_id', target.id);
-    localStorage.setItem('vl_current_role', target.role);
+    writeStoredValue('vl_is_authenticated', 'true');
+    writeStoredValue('vl_current_user_id', target.id);
+    writeStoredValue('vl_current_role', target.role);
 
     if (target.role === 'teacher' || target.role === 'faculty') {
       setActiveTab('classrooms');
@@ -260,7 +310,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     role: UserRole;
     department: string;
     studentId?: string;
-  }) => {
+  }): { success: boolean; error?: string } => {
+    const normalizedEmail = data.email.trim().toLowerCase();
+    if (users.some(user => user.email.trim().toLowerCase() === normalizedEmail)) {
+      return { success: false, error: 'An account with this email already exists.' };
+    }
+
     const newId = `${data.role}-${Date.now().toString(36)}`;
     const avatar = data.role === 'teacher' || data.role === 'faculty'
       ? 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80'
@@ -269,7 +324,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const newUser: User = {
       id: newId,
       name: data.name,
-      email: data.email,
+      email: data.email.trim(),
       password: data.password || 'password123',
       role: data.role,
       department: data.department,
@@ -280,20 +335,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setUsers(prev => [newUser, ...prev]);
     setCurrentUser(newUser);
     setIsAuthenticated(true);
-    localStorage.setItem('vl_is_authenticated', 'true');
-    localStorage.setItem('vl_current_user_id', newId);
-    localStorage.setItem('vl_current_role', newUser.role);
+    writeStoredValue('vl_is_authenticated', 'true');
+    writeStoredValue('vl_current_user_id', newId);
+    writeStoredValue('vl_current_role', newUser.role);
 
     if (data.role === 'teacher' || data.role === 'faculty') {
       setActiveTab('classrooms');
     } else {
       setActiveTab('dashboard');
     }
+
+    return { success: true };
   };
 
   const logout = () => {
     setIsAuthenticated(false);
-    localStorage.removeItem('vl_is_authenticated');
+    removeStoredValue('vl_is_authenticated');
     setActiveTab('landing');
     if (activeSession) {
       stopLabSession();
@@ -316,15 +373,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return { success: false, message: `Classroom code "${cleanCode}" is already in use.` };
     }
 
-    const colors = [
-      'from-blue-600 to-indigo-700',
-      'from-emerald-600 to-teal-700',
-      'from-purple-600 to-indigo-800',
-      'from-amber-600 to-rose-700',
-      'from-cyan-600 to-blue-800'
-    ];
-    const randomColor = colors[Math.floor(Math.random() * colors.length)];
-
     const newClassroom: Classroom = {
       id: `cls-${Date.now().toString(36)}`,
       name: data.name.trim(),
@@ -333,7 +381,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       teacherId: currentUser.id,
       teacherName: currentUser.name,
       description: data.description.trim() || 'Interactive cloud computing practical classroom.',
-      color: randomColor,
+      color: CLASSROOM_BRAND_COLOR,
       studentIds: [],
       createdAt: new Date().toISOString()
     };
@@ -584,7 +632,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const resetToDefaultData = () => {
-    localStorage.clear();
+    APP_STORAGE_KEYS.forEach(removeStoredValue);
+    writeStoredValue('vl_is_authenticated', 'true');
+    writeStoredValue('vl_current_user_id', INITIAL_USERS[0].id);
+    writeStoredValue('vl_current_role', INITIAL_USERS[0].role);
+    writeStoredValue('vl_seeded_v3', 'true');
     setUsers(INITIAL_USERS);
     setClassrooms(INITIAL_CLASSROOMS);
     setLabs(INITIAL_LABS);
